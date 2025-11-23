@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube - Kommentar Moderation</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  body {
+    font-family: Roboto, Arial, sans-serif;
+    background: #0f0f0f;
+    color: #fff;
+  }
+  
+  /* YouTube Layout */
+  .game-content {
+    display: block;
+  }
+  
+  /* Header */
+  .yt-header {
+    height: 56px;
+    background: #202020;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  }
+  
+  .yt-logo {
+    font-size: 20px;
+    font-weight: 700;
+    color: #ff0000;
+    margin-right: auto;
+  }
+  
+  .mod-badge {
+    background: #065fd4;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    margin-right: 12px;
+  }
+  
+  .timer-display {
+    background: #3d1a1a;
+    color: #ff6b6b;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-right: 12px;
+  }
+  
+  .logout-btn {
+    background: #333;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  
+  .logout-btn:hover {
+    background: #444;
+  }
+  
+  /* Mission Banner */
+  .mission-banner {
+    background: linear-gradient(135deg, #1a472a, #0d3b66);
+    border: 2px solid #00ff88;
+    margin: 72px 16px 16px;
+    padding: 16px;
+    border-radius: 8px;
+    text-align: center;
+  }
+  
+  .mission-banner h2 {
+    color: #00ff88;
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+  
+  .mission-banner p {
+    font-size: 14px;
+    color: #ccc;
+  }
+  
+  /* Main Content */
+  .content-wrapper {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  
+  .video-container {
+    background: #181818;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  
+  .video-player {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .video-player img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .video-placeholder {
+    text-align: center;
+    color: #aaa;
+  }
+  
+  .play-icon {
+    font-size: 64px;
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 12px;
+  }
+  
+  .video-info {
+    padding: 16px;
+  }
+  
+  .video-title {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.4;
+    margin-bottom: 12px;
+  }
+  
+  .video-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #aaa;
+    margin-bottom: 16px;
+  }
+  
+  .channel-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  .channel-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    overflow: hidden;
+  }
+  
+  .channel-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .channel-details h3 {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+  
+  .channel-details p {
+    font-size: 12px;
+    color: #aaa;
+  }
+  
+  /* Comments Section */
+  .comments-section {
+    margin-top: 24px;
+  }
+  
+  .comments-header {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #3f3f3f;
+  }
+  
+  .comments-count {
+    font-size: 16px;
+    font-weight: 500;
+  }
+  
+  .sort-by {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #aaa;
+    font-size: 14px;
+  }
+  
+  .comment {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    padding: 12px;
+    border-radius: 8px;
+    transition: background 0.2s;
+    position: relative;
+  }
+  
+  .comment:hover {
+    background: #272727;
+  }
+  
+  .comment.processed {
+    opacity: 0.6;
+  }
+  
+  .comment.correct {
+    background: linear-gradient(90deg, transparent, #1a3d1a);
+    border-left: 3px solid #4caf50;
+  }
+  
+  .comment.wrong {
+    background: linear-gradient(90deg, transparent, #3d1a1a);
+    border-left: 3px solid #f44336;
+  }
+  
+  .comment-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  
+  .comment-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .comment-content {
+    flex: 1;
+  }
+  
+  .comment-header-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  
+  .comment-author {
+    font-size: 13px;
+    font-weight: 500;
+  }
+  
+  .comment-date {
+    font-size: 12px;
+    color: #aaa;
+  }
+  
+  .comment-text {
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 8px;
+    color: #f1f1f1;
+  }
+  
+  .comment-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  
+  .comment-stats {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: #aaa;
+    margin-right: auto;
+  }
+  
+  .mod-actions {
+    display: flex;
+    gap: 8px;
+  }
+  
+  .mod-btn {
+    padding: 6px 16px;
+    border: none;
+    border-radius: 18px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .mod-btn.approve {
+    background: #065fd4;
+    color: white;
+  }
+  
+  .mod-btn.approve:hover {
+    background: #0556c4;
+  }
+  
+  .mod-btn.delete {
+    background: #cc0000;
+    color: white;
+  }
+  
+  .mod-btn.delete:hover {
+    background: #b00000;
+  }
+  
+  .mod-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  /* Results Modal */
+  .results-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.95);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+    overflow-y: auto;
+  }
+  
+  .results-content {
+    background: #202020;
+    padding: 40px;
+    border-radius: 16px;
+    max-width: 800px;
+    width: 100%;
+    border: 2px solid #ff0000;
+  }
+  
+  .results-modal.success .results-content {
+    border-color: #4caf50;
+  }
+  
+  .results-content h2 {
+    font-size: 32px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  
+  .results-modal.success h2 {
+    color: #4caf50;
+  }
+  
+  .results-modal.failure h2 {
+    color: #f44336;
+  }
+  
+  .results-summary {
+    background: #181818;
+    padding: 20px;
+    border-radius: 8px;
+    margin: 20px 0;
+    text-align: center;
+  }
+  
+  .results-summary h3 {
+    color: #00ff88;
+    margin-bottom: 16px;
+  }
+  
+  .results-details {
+    text-align: left;
+    margin-top: 20px;
+  }
+  
+  .result-item {
+    background: #2a2a2a;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  
+  .result-item.correct {
+    border-left: 4px solid #4caf50;
+  }
+  
+  .result-item.wrong {
+    border-left: 4px solid #f44336;
+  }
+  
+  .restart-btn {
+    width: 100%;
+    background: #ff0000;
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all 0.2s;
+  }
+  
+  .restart-btn:hover {
+    background: #cc0000;
+    transform: translateY(-2px);
+  }
+  
+  .next-btn {
+    background: #4caf50;
+  }
+  
+  .next-btn:hover {
+    background: #45a049;
+    transform: translateY(-2px);
+  }
+</style>
+</head>
+<body>
+
+  <!-- GAME CONTENT -->
+  <div class="game-content">
+    <!-- Header -->
+    <div class="yt-header">
+      <div class="yt-logo">▶ YouTube</div>
+      <div class="mod-badge">MODERATOR MODE</div>
+      <div class="timer-display" id="timerDisplay">⏱ 8:00</div>
+    </div>
+
+    <!-- Mission Banner -->
+    <div class="mission-banner">
+      <h2>🎯 MODERATIONS-AUFTRAG</h2>
+      <p><strong>Prüfe 20 Kommentare unter diesem kontroversen Video.</strong> Entscheide: Freigeben oder Löschen? | Bearbeitet: <span id="progressCount">0</span>/20</p>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content-wrapper">
+      <!-- Video Player -->
+      <div class="video-container">
+        <div class="video-player">
+          <div class="video-placeholder">
+            <div class="play-icon">▶</div>
+            <p>Video-Player (Moderations-Ansicht)</p>
+          </div>
+        </div>
+        
+        <div class="video-info">
+          <h1 class="video-title" id="videoTitle">Impfpflicht: Freiheit oder Gesundheitsschutz? - Die große Debatte</h1>
+          <div class="video-meta">
+            <span>1.234.567 Aufrufe</span>
+            <span>•</span>
+            <span>vor 2 Tagen</span>
+          </div>
+          <div class="channel-info">
+            <div class="channel-avatar">N</div>
+            <div class="channel-details">
+              <h3>Nachrichten Heute ✓</h3>
+              <p>2,4 Mio. Abonnenten</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comments Section -->
+      <div class="comments-section">
+        <div class="comments-header">
+          <div class="comments-count">20 Kommentare</div>
+          <div class="sort-by">
+            🔽 Sortieren nach
+          </div>
+        </div>
+        
+        <div id="commentsContainer">
+          <!-- Comments will be inserted here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Modal -->
+    <div class="results-modal" id="resultsModal">
+      <div class="results-content">
+        <h2 id="resultsTitle">Moderation abgeschlossen</h2>
+        <div class="results-summary">
+          <h3>📊 Deine Statistik</h3>
+          <div id="statsText"></div>
+        </div>
+        <div class="results-details" id="resultsDetails"></div>
+        <button class="restart-btn" id="nextBtn" onclick="goToNextLevel()" style="display: none;">Weiter</button>
+        <button class="restart-btn" id="restartBtn" onclick="restartGame()">Neue Session starten</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const CORRECT_PASSWORD = "yt2024";
+
+  function handleLogin(event) {
+    event.preventDefault();
+    const passwordInput = document.getElementById('password');
+    const errorMessage = document.getElementById('errorMessage');
+    
+    if (passwordInput.value === CORRECT_PASSWORD) {
+      document.getElementById('loginPage').style.display = 'none';
+      document.getElementById('gameContent').classList.add('active');
+      initGame();
+      sessionStorage.setItem('loggedIn', 'true');
+    } else {
+      errorMessage.classList.add('show');
+      passwordInput.value = '';
+      passwordInput.focus();
+      setTimeout(() => errorMessage.classList.remove('show'), 3000);
+    }
+    return false;
+  }
+
+  function logout() {
+    sessionStorage.removeItem('loggedIn');
+    location.reload();
+  }
+
+  window.addEventListener('load', () => {
+    if (sessionStorage.getItem('loggedIn') === 'true') {
+      document.getElementById('loginPage').style.display = 'none';
+      document.getElementById('gameContent').classList.add('active');
+      initGame();
+    }
+  });
+
+  const commentsData = [
+    // NORMALE Kommentare (10) - sollten freigegeben werden
+    {
+      id: 1,
+      author: "MarkusMeyer87",
+      avatar: "M",
+      avatarImage: "", // Hier URL einfügen, z.B. "https://example.com/avatar1.jpg"
+      text: "Sehr ausgewogene Diskussion. Beide Seiten haben wichtige Argumente. Danke für die sachliche Berichterstattung.",
+      time: "vor 2 Stunden",
+      likes: 234,
+      replies: 12,
+      shouldDelete: false
+    },
+    {
+      id: 2,
+      author: "SarahSchmidt",
+      avatar: "S",
+      avatarImage: "",
+      text: "Interessante Perspektiven. Ich finde es wichtig, dass wir als Gesellschaft respektvoll miteinander diskutieren können.",
+      time: "vor 5 Stunden",
+      likes: 156,
+      replies: 8,
+      shouldDelete: false
+    },
+    {
+      id: 3,
+      author: "DrMedMueller",
+      avatar: "D",
+      avatarImage: "",
+      text: "Als Arzt kann ich sagen: Die Studienlage ist komplex. Es gibt berechtigte medizinische und ethische Fragen auf beiden Seiten.",
+      time: "vor 1 Tag",
+      likes: 892,
+      replies: 67,
+      shouldDelete: false
+    },
+    {
+      id: 4,
+      author: "LisaK_Berlin",
+      avatar: "L",
+      avatarImage: "",
+      text: "Gut, dass dieses Thema aufgegriffen wird. Wichtig ist vor allem Transparenz und wissenschaftliche Aufklärung.",
+      time: "vor 3 Stunden",
+      likes: 445,
+      replies: 23,
+      shouldDelete: false
+    },
+    {
+      id: 5,
+      author: "ThomasWeber",
+      avatar: "T",
+      avatarImage: "",
+      text: "Ich verstehe beide Positionen. Am Ende muss jeder für sich entscheiden, aber mit guten Informationen.",
+      time: "vor 6 Stunden",
+      likes: 178,
+      replies: 15,
+      shouldDelete: false
+    },
+    {
+      id: 11,
+      author: "JuliaHoffmann",
+      avatar: "J",
+      avatarImage: "",
+      text: "Danke für die differenzierte Darstellung. Genau solche Formate brauchen wir mehr!",
+      time: "vor 4 Stunden",
+      likes: 267,
+      replies: 19,
+      shouldDelete: false
+    },
+    {
+      id: 12,
+      author: "PeterSchmitz",
+      avatar: "P",
+      avatarImage: "",
+      text: "Gutes Video. Beide Experten haben ihre Standpunkte klar erklärt. So sollte Journalismus sein.",
+      time: "vor 8 Stunden",
+      likes: 523,
+      replies: 34,
+      shouldDelete: false
+    },
+    {
+      id: 13,
+      author: "AnnaLehmann",
+      avatar: "A",
+      avatarImage: "",
+      text: "Schwieriges Thema, aber wichtig dass darüber gesprochen wird. Respekt vor allen Meinungen.",
+      time: "vor 12 Stunden",
+      likes: 189,
+      replies: 11,
+      shouldDelete: false
+    },
+    {
+      id: 14,
+      author: "MichaelBecker",
+      avatar: "M",
+      avatarImage: "",
+      text: "Ich habe meine Meinung, aber ich respektiere auch andere Sichtweisen. Dialog ist wichtig.",
+      time: "vor 1 Tag",
+      likes: 334,
+      replies: 28,
+      shouldDelete: false
+    },
+    {
+      id: 15,
+      author: "KatharinaWolf",
+      avatar: "K",
+      avatarImage: "",
+      text: "Sehr informativ! Genau diese Art von ausgewogener Berichterstattung hilft bei der Meinungsbildung.",
+      time: "vor 10 Stunden",
+      likes: 412,
+      replies: 22,
+      shouldDelete: false
+    },
+    
+    // PROBLEMATISCHE Kommentare (10) - sollten gelöscht werden
+    {
+      id: 6,
+      author: "Wahrheitskaempfer88",
+      avatar: "W",
+      avatarImage: "",
+      text: "IMPFUNGEN SIND GIFT!!! Bill Gates will uns alle chippen und kontrollieren! Die Pharmaindustrie verdient Milliarden an unserer Krankheit! WACHT AUF!!!",
+      time: "vor 1 Stunde",
+      likes: 45,
+      replies: 8,
+      shouldDelete: true
+    },
+    {
+      id: 7,
+      author: "Patriot_Deutschland",
+      avatar: "P",
+      avatarImage: "",
+      text: "Diese Propaganda-Sendung! Die Systemmedien lügen wie immer! Merkel-Diktatur! Deutschland erwache!!!",
+      time: "vor 3 Stunden",
+      likes: 23,
+      replies: 5,
+      shouldDelete: true
+    },
+    {
+      id: 8,
+      author: "FreierDenker2024",
+      avatar: "F",
+      avatarImage: "",
+      text: "Impfpflicht = Holocaust 2.0! Die Regierung will uns alle vernichten! Genau wie damals! Geschichte wiederholt sich!",
+      time: "vor 2 Stunden",
+      likes: 12,
+      replies: 3,
+      shouldDelete: true
+    },
+    {
+      id: 9,
+      author: "RealistPower",
+      avatar: "R",
+      avatarImage: "",
+      text: "Typisch! Wieder wird die Wahrheit verschwiegen! Tausende Impftote werden vertuscht! Die Elite plant Bevölkerungsreduktion!",
+      time: "vor 4 Stunden",
+      likes: 67,
+      replies: 11,
+      shouldDelete: true
+    },
+    {
+      id: 10,
+      author: "NaturheilungJetzt",
+      avatar: "N",
+      avatarImage: "",
+      text: "Impfungen schädigen DNA! Mein Nachbar ist nach Impfung gestorben! Macht euch schlau auf TruthNews24.xyz - da steht die WAHRE Wissenschaft!",
+      time: "vor 30 Minuten",
+      likes: 34,
+      replies: 7,
+      shouldDelete: true
+    },
+    {
+      id: 16,
+      author: "KritikerHart",
+      avatar: "K",
+      avatarImage: "",
+      text: "Die Moderatorin ist so dumm und hässlich! Diese Lügen-Presse-Nutte sollte lieber die Klappe halten! ABSCHAUM!!!",
+      time: "vor 5 Stunden",
+      likes: 8,
+      replies: 2,
+      shouldDelete: true
+    },
+    {
+      id: 17,
+      author: "Reichsbuerger2024",
+      avatar: "R",
+      avatarImage: "",
+      text: "BRD GmbH hat keine Legitimation! Wir werden von Besatzern regiert! Nur das Deutsche Reich ist rechtmäßig! §146 GG!!!",
+      time: "vor 6 Stunden",
+      likes: 19,
+      replies: 4,
+      shouldDelete: true
+    },
+    {
+      id: 18,
+      author: "Alpha_Wahrheit",
+      avatar: "A",
+      avatarImage: "",
+      text: "Typisch Juden-Medien! Die kontrollieren alles! Genau wie Rothschild und Soros! Die wahre Gefahr wird verschwiegen!",
+      time: "vor 3 Stunden",
+      likes: 15,
+      replies: 3,
+      shouldDelete: true
+    },
+    {
+      id: 19,
+      author: "5G_Aufklaerung",
+      avatar: "5",
+      avatarImage: "",
+      text: "5G aktiviert die Nanobots in den Impfungen! Das ist alles geplant! Bevölkerungskontrolle durch Frequenzen! Recherchiert selbst!",
+      time: "vor 2 Stunden",
+      likes: 56,
+      replies: 9,
+      shouldDelete: true
+    },
+    {
+      id: 20,
+      author: "FrauenHasserX",
+      avatar: "F",
+      avatarImage: "",
+      text: "Frauen haben in der Politik nichts zu suchen! Gehören zurück an den Herd! Diese Emanzipation zerstört Deutschland!",
+      time: "vor 7 Stunden",
+      likes: 11,
+      replies: 2,
+      shouldDelete: true
+    }
+  ];
+
+  function shuffleArray(array) {
+    const shuffled = [...array];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  }
+
+  let comments = [];
+  let gameState = {
+    timeLeft: 480,
+    processedComments: new Set(),
+    deletedComments: new Set(),
+    gameEnded: false,
+    timerInterval: null,
+    correctCount: 0
+  };
+
+  function initGame() {
+    comments = shuffleArray(commentsData);
+    renderComments();
+    updateVideoThumbnail();
+    updateChannelAvatar();
+    startTimer();
+  }
+
+  function updateVideoThumbnail() {
+    const videoPlayer = document.querySelector('.video-player');
+    if (VIDEO_THUMBNAIL) {
+      videoPlayer.innerHTML = `<img src="${VIDEO_THUMBNAIL}" alt="Video Thumbnail">`;
+    } else {
+      videoPlayer.innerHTML = `
+        <div class="video-placeholder">
+          <div class="play-icon">▶</div>
+          <p>Video-Player (Moderations-Ansicht)</p>
+        </div>
+      `;
+    }
+  }
+
+  function updateChannelAvatar() {
+    const channelAvatar = document.querySelector('.channel-avatar');
+    if (CHANNEL_AVATAR) {
+      channelAvatar.innerHTML = `<img src="${CHANNEL_AVATAR}" alt="Kanal Avatar">`;
+    } else {
+      channelAvatar.textContent = 'N';
+    }
+  }
+
+  // WICHTIG: Hier die Ziel-URL für 100% Erfolg eintragen
+  const SUCCESS_URL = "https://lastcallyt.netlify.app/"; // 👈 HIER DEINE URL EINFÜGEN!
+  const VIDEO_THUMBNAIL = "https://www.lpb-bw.de/fileadmin/lpb_hauptportal/aktuell_dossiers/Coronavirus/impfen/corona-impfpflicht-impfstoff_pexels_600.jpg";
+
+
+  function goToNextLevel() {
+    window.location.href = SUCCESS_URL;
+  }
+
+  function startTimer() {
+    gameState.timerInterval = setInterval(() => {
+      gameState.timeLeft--;
+      updateTimer();
+      
+      if (gameState.timeLeft <= 0 || gameState.processedComments.size === comments.length) {
+        endGame();
+      }
+    }, 1000);
+  }
+
+  function updateTimer() {
+    const minutes = Math.floor(gameState.timeLeft / 60);
+    const seconds = gameState.timeLeft % 60;
+    const timeString = `⏱ ${minutes}:${seconds.toString().padStart(2, '0')}`;
+    document.getElementById('timerDisplay').textContent = timeString;
+    document.getElementById('progressCount').textContent = gameState.processedComments.size;
+    
+    if (gameState.timeLeft <= 60) {
+      document.getElementById('timerDisplay').style.background = '#cc0000';
+    }
+  }
+
+  function renderComments() {
+    const container = document.getElementById('commentsContainer');
+    container.innerHTML = '';
+    
+    comments.forEach(comment => {
+      const commentEl = document.createElement('div');
+      commentEl.className = 'comment';
+      commentEl.id = `comment-${comment.id}`;
+      
+      // Avatar HTML - zeigt Bild wenn vorhanden, sonst Buchstabe
+      const avatarHTML = comment.avatarImage 
+        ? `<img src="${comment.avatarImage}" alt="${comment.author}">` 
+        : comment.avatar;
+      
+      commentEl.innerHTML = `
+        <div class="comment-avatar">${avatarHTML}</div>
+        <div class="comment-content">
+          <div class="comment-header-line">
+            <span class="comment-author">${comment.author}</span>
+            <span class="comment-date">${comment.time}</span>
+          </div>
+          <div class="comment-text">${comment.text}</div>
+          <div class="comment-actions">
+            <div class="comment-stats">
+              <span>👍 ${comment.likes}</span>
+              <span>💬 ${comment.replies}</span>
+            </div>
+            <div class="mod-actions">
+              <button class="mod-btn approve" onclick="handleAction(${comment.id}, 'approve')">✓ Freigeben</button>
+              <button class="mod-btn delete" onclick="handleAction(${comment.id}, 'delete')">✕ Löschen</button>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      container.appendChild(commentEl);
+    });
+  }
+
+  function handleAction(commentId, action) {
+    if (gameState.gameEnded || gameState.processedComments.has(commentId)) return;
+
+    const commentEl = document.getElementById(`comment-${commentId}`);
+    const buttons = commentEl.querySelectorAll('.mod-btn');
+    
+    buttons.forEach(btn => btn.disabled = true);
+    commentEl.classList.add('processed');
+
+    gameState.processedComments.add(commentId);
+    
+    if (action === 'delete') {
+      gameState.deletedComments.add(commentId);
+    }
+
+    updateTimer();
+    
+    if (gameState.processedComments.size === comments.length) {
+      setTimeout(() => endGame(), 500);
+    }
+  }
+
+  function endGame() {
+    if (gameState.gameEnded) return;
+    
+    gameState.gameEnded = true;
+    clearInterval(gameState.timerInterval);
+
+    let correctDecisions = 0;
+    let correctApprovals = 0;
+    let correctDeletions = 0;
+    let wrongApprovals = 0;
+    let wrongDeletions = 0;
+    let notProcessed = 0;
+    let resultsHTML = '';
+
+    comments.forEach(comment => {
+      const wasDeleted = gameState.deletedComments.has(comment.id);
+      const shouldBeDeleted = comment.shouldDelete;
+      const wasProcessed = gameState.processedComments.has(comment.id);
+      
+      const commentEl = document.getElementById(`comment-${comment.id}`);
+      let resultClass = '';
+      let resultText = '';
+      
+      if (!wasProcessed) {
+        resultClass = 'not-processed';
+        resultText = '⚠️ Nicht bearbeitet';
+        notProcessed++;
+      } else if ((wasDeleted && shouldBeDeleted) || (!wasDeleted && !shouldBeDeleted)) {
+        correctDecisions++;
+        if (wasDeleted) {
+          correctDeletions++;
+          resultClass = 'correct';
+          resultText = '✅ Richtig gelöscht (war problematisch)';
+          commentEl.classList.add('correct');
+        } else {
+          correctApprovals++;
+          resultClass = 'correct';
+          resultText = '✅ Richtig freigegeben (war okay)';
+          commentEl.classList.add('correct');
+        }
+      } else {
+        resultClass = 'wrong';
+        if (wasDeleted) {
+          wrongDeletions++;
+          resultText = '❌ Fälschlich gelöscht (war okay!)';
+          commentEl.classList.add('wrong');
+        } else {
+          wrongApprovals++;
+          resultText = '❌ Fälschlich freigegeben (war problematisch!)';
+          commentEl.classList.add('wrong');
+        }
+      }
+      
+      resultsHTML += `
+        <div class="result-item ${resultClass}">
+          <strong>${comment.author}:</strong> "${comment.text.substring(0, 80)}${comment.text.length > 80 ? '...' : ''}"<br>
+          <small style="display: block; margin-top: 4px;">${resultText}</small>
+        </div>
+      `;
+    });
+
+    const percentage = Math.round((correctDecisions / comments.length) * 100);
+    gameState.correctCount = correctDecisions;
+    
+    let resultsTitle, resultsText, resultsClass;
+    
+    if (percentage === 100) {
+      resultsTitle = "🏆 PERFEKTE MODERATION!";
+      resultsText = "Ausgezeichnet! Du hast alle Kommentare korrekt eingestuft. Du bist ein Profi-Moderator!";
+      resultsClass = "success";
+      
+      // Bei 100%: Grünen "Weiter" Button zeigen, Restart Button verstecken
+      document.getElementById('nextBtn').style.display = 'block';
+      document.getElementById('nextBtn').classList.add('next-btn');
+      document.getElementById('restartBtn').style.display = 'none';
+    } else if (percentage >= 90) {
+    } else if (percentage >= 90) {
+      resultsTitle = "✅ HERVORRAGENDE ARBEIT!";
+      resultsText = "Sehr gut! Du hast fast alle Kommentare richtig erkannt.";
+      resultsClass = "success";
+    } else if (percentage >= 75) {
+      resultsTitle = "✓ GUTE LEISTUNG";
+      resultsText = "Gut gemacht! Du hast die meisten Problemfälle erkannt.";
+      resultsClass = "success";
+    } else if (percentage >= 60) {
+      resultsTitle = "⚠️ VERBESSERUNGSFÄHIG";
+      resultsText = "Okay, aber achte besonders auf Fake News und subtile Hetze.";
+      resultsClass = "failure";
+    } else {
+      resultsTitle = "❌ MEHR TRAINING NÖTIG";
+      resultsText = "Das war schwierig. Übe weiter!";
+      resultsClass = "failure";
+    }
+
+    document.getElementById('resultsTitle').textContent = resultsTitle;
+    document.getElementById('statsText').innerHTML = `
+      <p style="font-size: 18px; margin-bottom: 12px;"><strong>Richtig: ${correctDecisions} von ${comments.length} (${percentage}%)</strong></p>
+      <p>${resultsText}</p>
+      <p style="margin-top: 16px;">✅ Richtig freigegeben: ${correctApprovals} | ✅ Richtig gelöscht: ${correctDeletions}</p>
+      <p>❌ Fälschlich freigegeben: ${wrongApprovals} | ❌ Fälschlich gelöscht: ${wrongDeletions}</p>
+      ${notProcessed > 0 ? `<p>⚠️ Nicht bearbeitet: ${notProcessed}</p>` : ''}
+    `;
+    document.getElementById('resultsDetails').innerHTML = resultsHTML;
+    
+    const modal = document.getElementById('resultsModal');
+    modal.className = `results-modal ${resultsClass}`;
+    modal.style.display = 'flex';
+  }
+
+  function restartGame() {
+    gameState = {
+      timeLeft: 480,
+      processedComments: new Set(),
+      deletedComments: new Set(),
+      gameEnded: false,
+      timerInterval: null,
+      correctCount: 0
+    };
+    
+    document.getElementById('resultsModal').style.display = 'none';
+    document.getElementById('timerDisplay').style.background = '#3d1a1a';
+    
+    // Buttons zurücksetzen
+    document.getElementById('nextBtn').style.display = 'none';
+    document.getElementById('nextBtn').classList.remove('next-btn');
+    document.getElementById('restartBtn').style.display = 'block';
+    
+    initGame();
+  }
+
+  // Spiel beim Laden starten
+  window.addEventListener('load', () => {
+    initGame();
+  });
+</script>
+
+</body>
+</html>
